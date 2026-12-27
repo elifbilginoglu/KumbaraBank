@@ -1,6 +1,7 @@
 #include "kumbarabank.hpp"
 #include "Hesap.hpp"
 #include "KrediKartiHesabi.hpp"
+#include "Musteri.hpp"
 #include "Para.hpp"
 #include "Tarih.hpp"
 #include "VadeliHesap.hpp"
@@ -10,6 +11,7 @@
 #include <iostream>
 #include <memory>
 #include <sstream>
+#include <stdexcept>
 #include <string>
 #include <type_traits>
 
@@ -265,6 +267,47 @@ void testHesapTurleri() {
     assert(s3.str().find("[KrediKarti] TR0003") != std::string::npos);
 }
 
+void testMusteriVeOrtakHesap() {
+    using banka::Musteri;
+    using banka::Para;
+    using banka::VadesizHesap;
+
+    auto ortak = std::make_shared<VadesizHesap>("TR0001", Para(0), Para(100000));
+    assert(ortak.use_count() == 1);
+
+    Musteri ayse("M001", "Ayse Yilmaz");
+    assert(ayse.hesapSayisi() == 0);
+    assert(!ayse.hesapBagla(nullptr)); // null reddi
+
+    // Gecersiz indeks sinir durumu
+    bool istisnaAtildi = false;
+    try {
+        (void)ayse.hesap(0);
+    } catch (const std::out_of_range&) {
+        istisnaAtildi = true;
+    }
+    assert(istisnaAtildi);
+
+    assert(ayse.hesapBagla(ortak));
+    assert(!ayse.hesapBagla(ortak)); // mukerrer hesap baglama reddi
+    assert(ortak.use_count() == 2);
+
+    {
+        Musteri mehmet("M002", "Mehmet Kaya");
+        assert(mehmet.hesapBagla(ortak));
+        assert(ortak.use_count() == 3);
+
+        // Birinden yapilan yatirma digerinde gorulur (tek nesne)
+        assert(ayse.hesap(0).paraYatir(Para(200000)));
+        assert(mehmet.hesap(0).bakiye() == Para(200000));
+        assert(&ayse.hesap(0) == &mehmet.hesap(0));
+    }
+
+    // Mehmet kapsamdan ciksa da hesap Ayse ve ortak uzerinden yasar
+    assert(ortak.use_count() == 2);
+    assert(ayse.hesap(0).bakiye() == Para(200000));
+}
+
 } // namespace
 
 int main() {
@@ -273,6 +316,7 @@ int main() {
     testTarih();
     testHesapTabani();
     testHesapTurleri();
+    testMusteriVeOrtakHesap();
     std::cout << "Tum testler gecti.\n";
     return 0;
 }
