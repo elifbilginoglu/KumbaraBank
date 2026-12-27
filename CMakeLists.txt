@@ -9,6 +9,7 @@ add_library(cekirdek
     src/kumbarabank.cpp
     src/Para.cpp
     src/Tarih.cpp
+    src/Hesap.cpp
 )
 target_include_directories(cekirdek PUBLIC include)
 

@@ -1,4 +1,5 @@
 #include "kumbarabank.hpp"
+#include "Hesap.hpp"
 #include "Para.hpp"
 #include "Tarih.hpp"
 
@@ -6,6 +7,7 @@
 #include <iostream>
 #include <sstream>
 #include <string>
+#include <type_traits>
 
 namespace {
 
@@ -139,12 +141,75 @@ void testTarih() {
     assert(korunan == (Tarih{2026, 5, 1}));
 }
 
+class TestHesap final : public banka::Hesap {
+public:
+    using banka::Hesap::Hesap;
+
+    void aySonu(const banka::Tarih& bugun) override {
+        guncelTarih_ = bugun;
+    }
+
+    std::string ozet() const override {
+        std::ostringstream oss;
+        oss << "[Test] " << no_ << " bakiye " << bakiye_;
+        return oss.str();
+    }
+
+    std::string turKodu() const override {
+        return "TEST";
+    }
+};
+
+void testHesapTabani() {
+    using banka::Hesap;
+    using banka::Para;
+    using banka::Tarih;
+
+    static_assert(std::is_abstract_v<Hesap>);
+    static_assert(!std::is_copy_constructible_v<Hesap>);
+    static_assert(!std::is_copy_assignable_v<Hesap>);
+
+    TestHesap h("TRTEST", Para(50000));
+    Hesap& taban = h;
+
+    assert(taban.no() == "TRTEST");
+    assert(taban.bakiye() == Para(50000));
+    assert(taban.turKodu() == "TEST");
+
+    // Sifir ve negatif tutar sinirlari
+    assert(!taban.paraYatir(Para(0)));
+    assert(!taban.paraYatir(Para(-100)));
+    assert(!taban.paraCek(Para(0)));
+    assert(!taban.paraCek(Para(-100)));
+    assert(taban.bakiye() == Para(50000));
+
+    // Normal yatirma ve cekme
+    assert(taban.paraYatir(Para(25000), Tarih{2026, 11, 2}));
+    assert(taban.bakiye() == Para(75000));
+    assert(taban.guncelTarih() == (Tarih{2026, 11, 2}));
+
+    // Yetersiz bakiye sinir durumu
+    assert(!taban.paraCek(Para(75001)));
+    assert(taban.bakiye() == Para(75000));
+
+    // Tam bakiyeyi cekme
+    assert(taban.paraCek(Para(75000), Tarih{2026, 11, 15}));
+    assert(taban.bakiye() == Para(0));
+    assert(taban.guncelTarih() == (Tarih{2026, 11, 15}));
+
+    // Polimorfik operator<<
+    std::ostringstream oss;
+    oss << taban;
+    assert(oss.str() == "[Test] TRTEST bakiye 0,00 TL");
+}
+
 } // namespace
 
 int main() {
     assert(banka::projeAdi() == "KumbaraBank");
     testPara();
     testTarih();
+    testHesapTabani();
     std::cout << "Tum testler gecti.\n";
     return 0;
 }
