@@ -10,6 +10,9 @@ add_library(cekirdek
     src/Para.cpp
     src/Tarih.cpp
     src/Hesap.cpp
+    src/VadesizHesap.cpp
+    src/VadeliHesap.cpp
+    src/KrediKartiHesabi.cpp
 )
 target_include_directories(cekirdek PUBLIC include)
 
