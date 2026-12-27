@@ -57,7 +57,7 @@ kumbarabank/
 
 ## Yol Haritası (Bölüm 3.5)
 
-- [ ] Adım 1: `Para` ve `Tarih` değer tipleri (`Para::yuzde`)
+- [x] Adım 1: `Para` ve `Tarih` değer tipleri (`Para::yuzde`)
 - [ ] Adım 2: Soyut ve kopyalanamaz `Hesap` taban sınıfı
 - [ ] Adım 3: `VadesizHesap`, `VadeliHesap`, `KrediKartiHesabi`
 - [ ] Adım 4: `Musteri` ve `std::shared_ptr` ile ortak hesap paylaşımı
