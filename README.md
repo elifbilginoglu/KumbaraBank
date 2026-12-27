@@ -59,7 +59,7 @@ kumbarabank/
 
 - [x] Adım 1: `Para` ve `Tarih` değer tipleri (`Para::yuzde`)
 - [x] Adım 2: Soyut ve kopyalanamaz `Hesap` taban sınıfı
-- [ ] Adım 3: `VadesizHesap`, `VadeliHesap`, `KrediKartiHesabi`
+- [x] Adım 3: `VadesizHesap`, `VadeliHesap`, `KrediKartiHesabi`
 - [ ] Adım 4: `Musteri` ve `std::shared_ptr` ile ortak hesap paylaşımı
 - [ ] Adım 5: Kendi şablon yapılarımız: `Kuyruk<T>` ve `SinirliGunluk<T>`
 - [ ] Adım 6: `Banka::havale` (ya hep ya hiç)

@@ -42,8 +42,10 @@ bool Hesap::paraCek(Para tutar) {
 }
 
 bool Hesap::paraCek(Para tutar, const Tarih& tarih) {
+    const Tarih eskiTarih = guncelTarih_;
     guncelTarih_ = tarih;
     if (tutar <= Para(0) || !cekilebilirMi(tutar)) {
+        guncelTarih_ = eskiTarih;
         return false;
     }
     bakiye_ -= tutar;

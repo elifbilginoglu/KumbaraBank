@@ -1,10 +1,14 @@
 #include "kumbarabank.hpp"
 #include "Hesap.hpp"
+#include "KrediKartiHesabi.hpp"
 #include "Para.hpp"
 #include "Tarih.hpp"
+#include "VadeliHesap.hpp"
+#include "VadesizHesap.hpp"
 
 #include <cassert>
 #include <iostream>
+#include <memory>
 #include <sstream>
 #include <string>
 #include <type_traits>
@@ -203,6 +207,64 @@ void testHesapTabani() {
     assert(oss.str() == "[Test] TRTEST bakiye 0,00 TL");
 }
 
+void testHesapTurleri() {
+    using banka::Hesap;
+    using banka::KrediKartiHesabi;
+    using banka::Para;
+    using banka::Tarih;
+    using banka::VadeliHesap;
+    using banka::VadesizHesap;
+
+    // Vadesiz: 200 TL bakiye + 1000 TL ek hesap
+    std::unique_ptr<Hesap> vadesiz =
+        std::make_unique<VadesizHesap>("TR0001", Para(20000), Para(100000));
+    assert(vadesiz->turKodu() == "VADESIZ");
+    assert(vadesiz->paraCek(Para(110000)));
+    assert(vadesiz->bakiye() == Para(-90000));
+    assert(!vadesiz->paraCek(Para(130000))); // ek hesap limitini asar
+    assert(vadesiz->bakiye() == Para(-90000));
+    vadesiz->aySonu(Tarih{2026, 12, 31});
+    assert(vadesiz->bakiye() == Para(-90500)); // 5,00 TL aylik ucret
+
+    // Vadeli: vade oncesi cekim yok, vade tarihinde cekim var, ay sonu faiz
+    std::unique_ptr<Hesap> vadeli =
+        std::make_unique<VadeliHesap>("TR0002", Para(100000), Tarih{2027, 5, 1}, 24.0);
+    assert(vadeli->turKodu() == "VADELI");
+    assert(!vadeli->paraCek(Para(10000), Tarih{2027, 4, 30}));
+    assert(vadeli->guncelTarih() == (Tarih{2026, 11, 30})); // basarisiz cekim tarihi degistirmez
+    vadeli->aySonu(Tarih{2026, 12, 31});
+    assert(vadeli->bakiye() == Para(102000)); // aylik %2 faiz = 20,00 TL
+    assert(vadeli->paraCek(Para(2000), Tarih{2027, 5, 1})); // tam vade siniri
+    assert(vadeli->bakiye() == Para(100000));
+
+    // Sifir bakiyeli vadeli hesapta aySonu faiz eklemez
+    VadeliHesap bosVadeli("TR0002B", Para(0), Tarih{2027, 1, 1}, 30.0);
+    bosVadeli.aySonu(Tarih{2026, 12, 31});
+    assert(bosVadeli.bakiye() == Para(0));
+
+    // Kredi karti: limit ici harcama, limit ustu ret, gecikme faizi
+    auto kart = std::make_unique<KrediKartiHesabi>("TR0003", Para(500000), 4.0);
+    assert(kart->turKodu() == "KREDI");
+    kart->aySonu(Tarih{2026, 11, 30}); // borcsuz ayda faiz yok
+    assert(kart->bakiye() == Para(0));
+    assert(kart->paraCek(Para(100000))); // 1000 TL borc
+    assert(kart->borc() == Para(100000));
+    assert(kart->kullanilabilirLimit() == Para(400000));
+    assert(!kart->paraCek(Para(400001))); // limit ustu
+    kart->aySonu(Tarih{2026, 12, 31}); // %4 gecikme = 40 TL
+    assert(kart->borc() == Para(104000));
+    assert(kart->bakiye() == Para(-104000));
+
+    // Polimorfik operator<< ozetleri
+    std::ostringstream s1, s2, s3;
+    s1 << *vadesiz;
+    s2 << *vadeli;
+    s3 << *kart;
+    assert(s1.str().find("[Vadesiz] TR0001") != std::string::npos);
+    assert(s2.str().find("[Vadeli] TR0002") != std::string::npos);
+    assert(s3.str().find("[KrediKarti] TR0003") != std::string::npos);
+}
+
 } // namespace
 
 int main() {
@@ -210,6 +272,7 @@ int main() {
     testPara();
     testTarih();
     testHesapTabani();
+    testHesapTurleri();
     std::cout << "Tum testler gecti.\n";
     return 0;
 }
