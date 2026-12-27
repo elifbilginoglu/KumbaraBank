@@ -1,0 +1,40 @@
+# Build artifacts
+build/
+build-asan/
+build-*/
+cmake-build-*/
+out/
+
+# IDE and editor files
+.vscode/
+.idea/
+.vs/
+*.swp
+*.swo
+*~
+
+# Compiled objects and binaries
+*.o
+*.obj
+*.a
+*.lib
+*.so
+*.dylib
+*.exe
+*.dll
+*.pdb
+*.ilk
+CMakeCache.txt
+CMakeFiles/
+Testing/
+compile_commands.json
+
+# OS generated files
+.DS_Store
+Thumbs.db
+
+# Course assignment handout PDF
+ygi-donem-projeleri_*.pdf
+
+# Agent / local rules
+.agent/
