@@ -13,6 +13,7 @@ add_library(cekirdek
     src/VadesizHesap.cpp
     src/VadeliHesap.cpp
     src/KrediKartiHesabi.cpp
+    src/Musteri.cpp
 )
 target_include_directories(cekirdek PUBLIC include)
 
