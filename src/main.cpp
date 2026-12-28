@@ -173,6 +173,30 @@ void hesapAc(banka::Banka& banka) {
     std::cout << "Hesap acildi: " << *yeniHesap << '\n';
 }
 
+void raporlariGoster(const banka::Banka& banka) {
+    std::cout << "\n--- Raporlar ---\n"
+              << "1) En buyuk 10 islem\n"
+              << "Seciminiz: ";
+    int alt = 0;
+    if (!menuSecimiOku(alt)) {
+        return;
+    }
+    if (alt == 1) {
+        const auto liste = banka.enBuyukIslemler(10);
+        if (liste.empty()) {
+            std::cout << "  (kayitli islem yok)\n";
+            return;
+        }
+        std::cout << "En buyuk islemler:\n";
+        for (std::size_t i = 0; i < liste.size(); ++i) {
+            std::cout << "  " << (i + 1) << ". [" << liste[i].hesapNo << "] "
+                      << liste[i].islem << '\n';
+        }
+    } else {
+        std::cout << "Gecersiz rapor secimi.\n";
+    }
+}
+
 } // namespace
 
 int main() {
@@ -185,7 +209,7 @@ int main() {
                   << "1) Musteri ekle   2) Hesap ac         3) Ortak hesaba ortak ekle\n"
                   << "4) Para yatir     5) Para cek         6) Havale\n"
                   << "7) Hesap ozeti    8) Ay sonunu islet  9) Ornek veri yukle\n"
-                  << "0) Cikis\n"
+                  << "10) Raporlar      0) Cikis\n"
                   << "Seciminiz: ";
 
         if (!menuSecimiOku(secim)) {
@@ -278,6 +302,9 @@ int main() {
                 } else {
                     std::cout << "Ornek veriler zaten yuklu.\n";
                 }
+                break;
+            case 10:
+                raporlariGoster(banka);
                 break;
             case 0:
                 std::cout << "Cikiliyor...\n";

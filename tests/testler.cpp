@@ -7,6 +7,7 @@
 #include "KrediKartiHesabi.hpp"
 #include "Kuyruk.hpp"
 #include "Musteri.hpp"
+#include "Obek.hpp"
 #include "Para.hpp"
 #include "SinirliGunluk.hpp"
 #include "Tarih.hpp"
@@ -594,6 +595,55 @@ void testIstisnalarVeGucluGarantiE2() {
     assert(yakalandi);
 }
 
+void testObekE3() {
+    using banka::Banka;
+    using banka::Obek;
+    using banka::Para;
+    using banka::VadesizHesap;
+
+    // Bos obek sinir durumlari
+    Obek<int> obek;
+    assert(obek.bosMu());
+    assert(!obek.cikar());
+    bool istisna = false;
+    try {
+        (void)obek.tepe();
+    } catch (const std::out_of_range&) {
+        istisna = true;
+    }
+    assert(istisna);
+
+    // Tek eleman ve tekrarlayan degerler
+    obek.ekle(7);
+    assert(obek.boyut() == 1 && obek.tepe() == 7);
+    assert(obek.cikar() && obek.bosMu());
+
+    for (int x : {5, 1, 9, 9, 3, 7, 2}) {
+        obek.ekle(x);
+    }
+    std::vector<int> sirali;
+    while (!obek.bosMu()) {
+        sirali.push_back(obek.tepe());
+        assert(obek.cikar());
+    }
+    assert((sirali == std::vector<int>{9, 9, 7, 5, 3, 2, 1}));
+
+    // Banka: 15 islem arasindan en buyuk 10 islem
+    Banka b;
+    assert(b.enBuyukIslemler(10).empty()); // bos banka sinir durumu
+    assert(b.hesapEkle(std::make_shared<VadesizHesap>("TR1", Para(0), Para(0))));
+    for (int i = 1; i <= 15; ++i) {
+        assert(b.paraYatir("TR1", Para(i * 1000)));
+    }
+    const auto top10 = b.enBuyukIslemler(10);
+    assert(top10.size() == 10);
+    assert(top10.front().islem.tutar == Para(15000));
+    assert(top10.back().islem.tutar == Para(6000));
+    for (std::size_t i = 1; i < top10.size(); ++i) {
+        assert(top10[i - 1].islem.tutar >= top10[i].islem.tutar);
+    }
+}
+
 } // namespace
 
 int main() {
@@ -608,6 +658,7 @@ int main() {
     testTakvimVeOrnekVeri();
     testHashTablosuE1();
     testIstisnalarVeGucluGarantiE2();
+    testObekE3();
     std::cout << "Tum testler gecti.\n";
     return 0;
 }

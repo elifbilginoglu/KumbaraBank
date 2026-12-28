@@ -3,6 +3,7 @@
 
 #include "HashTablosu.hpp"
 #include "Hesap.hpp"
+#include "Islem.hpp"
 #include "Musteri.hpp"
 #include "Para.hpp"
 #include "Tarih.hpp"
@@ -15,6 +16,11 @@ namespace banka {
 
 class Banka {
 public:
+    struct IslemRaporu {
+        std::string hesapNo;
+        Islem islem;
+    };
+
     Banka() = default;
 
     bool musteriEkle(Musteri m);
@@ -39,6 +45,8 @@ public:
     void tarihAyarla(const Tarih& yeniTarih) noexcept;
     std::size_t aySonunuIslet();
     bool ornekVeriEkle();
+
+    std::vector<IslemRaporu> enBuyukIslemler(std::size_t adet = 10) const;
 
     const std::vector<std::shared_ptr<Hesap>>& hesaplar() const noexcept;
     const std::vector<Musteri>& musteriler() const noexcept;
