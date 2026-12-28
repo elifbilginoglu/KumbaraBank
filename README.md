@@ -61,7 +61,7 @@ kumbarabank/
 - [x] Adım 2: Soyut ve kopyalanamaz `Hesap` taban sınıfı
 - [x] Adım 3: `VadesizHesap`, `VadeliHesap`, `KrediKartiHesabi`
 - [x] Adım 4: `Musteri` ve `std::shared_ptr` ile ortak hesap paylaşımı
-- [ ] Adım 5: Kendi şablon yapılarımız: `Kuyruk<T>` ve `SinirliGunluk<T>`
+- [x] Adım 5: Kendi şablon yapılarımız: `Kuyruk<T>` ve `SinirliGunluk<T>`
 - [ ] Adım 6: `Banka::havale` (ya hep ya hiç)
 - [ ] Adım 7: Simülasyon takvimi, ay sonu işlemi, örnek veri ve menü
 

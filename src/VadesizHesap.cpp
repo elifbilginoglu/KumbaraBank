@@ -23,7 +23,10 @@ Para VadesizHesap::aylikUcret() const noexcept {
 
 void VadesizHesap::aySonu(const Tarih& bugun) {
     guncelTarih_ = bugun;
-    bakiye_ -= aylikUcret_;
+    if (aylikUcret_ > Para(0)) {
+        bakiye_ -= aylikUcret_;
+        islemKaydet(Islem{IslemTuru::AySonuUcret, aylikUcret_, bakiye_, bugun});
+    }
 }
 
 std::string VadesizHesap::ozet() const {
