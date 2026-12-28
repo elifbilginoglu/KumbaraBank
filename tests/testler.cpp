@@ -461,6 +461,33 @@ void testBankaVeHavale() {
     assert(h2->bakiye() == Para(30000));
 }
 
+void testTakvimVeOrnekVeri() {
+    using banka::Banka;
+    using banka::Para;
+    using banka::Tarih;
+
+    Banka b;
+    assert(b.bugun() == (Tarih{2026, 11, 30}));
+    assert(b.aySonunuIslet() == 0); // bos bankada ay sonu sinir durumu
+    assert(b.bugun() == (Tarih{2026, 12, 31}));
+
+    Banka ornek;
+    assert(ornek.ornekVeriEkle());
+    assert(!ornek.ornekVeriEkle()); // ikinci kez yukleme reddedilir
+    assert(ornek.bugun() == (Tarih{2026, 11, 30}));
+    assert((ornek.hesapSahipleri("TR0001") == std::vector<std::string>{"Ayse Yilmaz", "Mehmet Kaya"}));
+    assert(ornek.hesapBul("TR0001")->bakiye() == Para(125000));
+    assert(ornek.hesapBul("TR0002")->bakiye() == Para(1000000));
+    assert(ornek.hesapBul("TR0003")->bakiye() == Para(-100000));
+    assert(!ornek.paraCek("TR0002", Para(50000))); // vade dolmadan cekim yok
+
+    assert(ornek.aySonunuIslet() == 3);
+    assert(ornek.bugun() == (Tarih{2026, 12, 31}));
+    assert(ornek.hesapBul("TR0001")->bakiye() == Para(124500)); // 5,00 TL aylik ucret
+    assert(ornek.hesapBul("TR0002")->bakiye() == Para(1020000)); // aylik %2 faiz = 200,00 TL
+    assert(ornek.hesapBul("TR0003")->bakiye() == Para(-103500)); // %3.5 gecikme = 35,00 TL
+}
+
 } // namespace
 
 int main() {
@@ -472,6 +499,7 @@ int main() {
     testMusteriVeOrtakHesap();
     testKuyrukVeGunluk();
     testBankaVeHavale();
+    testTakvimVeOrnekVeri();
     std::cout << "Tum testler gecti.\n";
     return 0;
 }

@@ -30,6 +30,11 @@ public:
     bool paraCek(const std::string& hesapNo, Para tutar);
     bool havale(const std::string& kaynakNo, const std::string& hedefNo, Para tutar);
 
+    Tarih bugun() const noexcept;
+    void tarihAyarla(const Tarih& yeniTarih) noexcept;
+    std::size_t aySonunuIslet();
+    bool ornekVeriEkle();
+
     const std::vector<std::shared_ptr<Hesap>>& hesaplar() const noexcept;
     const std::vector<Musteri>& musteriler() const noexcept;
 
