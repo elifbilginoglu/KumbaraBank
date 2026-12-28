@@ -15,6 +15,7 @@ add_library(cekirdek
     src/VadeliHesap.cpp
     src/KrediKartiHesabi.cpp
     src/Musteri.cpp
+    src/Banka.cpp
 )
 target_include_directories(cekirdek PUBLIC include)
 

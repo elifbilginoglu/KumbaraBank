@@ -62,7 +62,7 @@ kumbarabank/
 - [x] Adım 3: `VadesizHesap`, `VadeliHesap`, `KrediKartiHesabi`
 - [x] Adım 4: `Musteri` ve `std::shared_ptr` ile ortak hesap paylaşımı
 - [x] Adım 5: Kendi şablon yapılarımız: `Kuyruk<T>` ve `SinirliGunluk<T>`
-- [ ] Adım 6: `Banka::havale` (ya hep ya hiç)
+- [x] Adım 6: `Banka::havale` (ya hep ya hiç)
 - [ ] Adım 7: Simülasyon takvimi, ay sonu işlemi, örnek veri ve menü
 
 ## Hedeflenen Ek Puan Maddeleri (E1–E6)

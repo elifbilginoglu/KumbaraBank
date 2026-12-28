@@ -1,4 +1,5 @@
 #include "kumbarabank.hpp"
+#include "Banka.hpp"
 #include "Hesap.hpp"
 #include "Islem.hpp"
 #include "KrediKartiHesabi.hpp"
@@ -406,6 +407,60 @@ void testKuyrukVeGunluk() {
     assert(kayitlar[2].tur == IslemTuru::AySonuUcret && kayitlar[2].sonrakiBakiye == Para(124500));
 }
 
+void testBankaVeHavale() {
+    using banka::Banka;
+    using banka::Musteri;
+    using banka::Para;
+    using banka::Tarih;
+    using banka::VadeliHesap;
+    using banka::VadesizHesap;
+
+    Banka b;
+    assert(b.musteriEkle(Musteri("M1", "Ayse Yilmaz")));
+    assert(b.musteriEkle(Musteri("M2", "Mehmet Kaya")));
+    assert(!b.musteriEkle(Musteri("M1", "Tekrar"))); // mukerrer reddi
+    assert(!b.musteriEkle(Musteri("", "Bos No")));
+
+    auto h1 = std::make_shared<VadesizHesap>("TR01", Para(50000), Para(10000));
+    auto h2 = std::make_shared<VadesizHesap>("TR02", Para(10000), Para(0));
+    auto h3 = std::make_shared<VadeliHesap>("TR03", Para(100000), Tarih{2027, 5, 1}, 24.0);
+    assert(b.hesapEkle(h1));
+    assert(b.hesapEkle(h2));
+    assert(b.hesapEkle(h3));
+    assert(!b.hesapEkle(nullptr));
+    assert(!b.hesapEkle(std::make_shared<VadesizHesap>("TR01", Para(0), Para(0))));
+
+    // Ortak hesap baglama ve sahip listesi
+    assert(b.musteriyeHesapBagla("M1", "TR01"));
+    assert(b.musteriyeHesapBagla("M2", "TR01"));
+    assert(!b.musteriyeHesapBagla("YOK", "TR01"));
+    assert((b.hesapSahipleri("TR01") == std::vector<std::string>{"Ayse Yilmaz", "Mehmet Kaya"}));
+
+    // Basarili havale
+    assert(b.havale("TR01", "TR02", Para(20000)));
+    assert(h1->bakiye() == Para(30000));
+    assert(h2->bakiye() == Para(30000));
+    assert(h1->gunluk().boyut() == 1);
+    assert(h2->gunluk().boyut() == 1);
+
+    // Yetersiz bakiyeli havale (ek hesap dahil asim) -> iki hesap ve gunluk degismez
+    assert(!b.havale("TR01", "TR02", Para(40001)));
+    assert(h1->bakiye() == Para(30000));
+    assert(h2->bakiye() == Para(30000));
+    assert(h1->gunluk().boyut() == 1);
+    assert(h2->gunluk().boyut() == 1);
+
+    // Ayni hesaba ve sifir/negatif tutarli havale reddi
+    assert(!b.havale("TR01", "TR01", Para(1000)));
+    assert(!b.havale("TR01", "TR02", Para(0)));
+    assert(!b.havale("TR01", "TR02", Para(-500)));
+
+    // Vadesi dolmamis vadeli hesaptan havale reddi
+    assert(!b.havale("TR03", "TR02", Para(5000)));
+    assert(h3->bakiye() == Para(100000));
+    assert(h2->bakiye() == Para(30000));
+}
+
 } // namespace
 
 int main() {
@@ -416,6 +471,7 @@ int main() {
     testHesapTurleri();
     testMusteriVeOrtakHesap();
     testKuyrukVeGunluk();
+    testBankaVeHavale();
     std::cout << "Tum testler gecti.\n";
     return 0;
 }
