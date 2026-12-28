@@ -1,6 +1,7 @@
 #ifndef BANKA_BANKA_HPP
 #define BANKA_BANKA_HPP
 
+#include "HashTablosu.hpp"
 #include "Hesap.hpp"
 #include "Musteri.hpp"
 #include "Para.hpp"
@@ -40,6 +41,7 @@ public:
 
 private:
     std::vector<std::shared_ptr<Hesap>> hesaplar_;
+    HashTablosu<std::string, Hesap*> hesapIndeksi_;
     std::vector<Musteri> musteriler_;
     Tarih bugun_{2026, 11, 30};
 };
