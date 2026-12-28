@@ -1,8 +1,11 @@
 #include "kumbarabank.hpp"
 #include "Hesap.hpp"
+#include "Islem.hpp"
 #include "KrediKartiHesabi.hpp"
+#include "Kuyruk.hpp"
 #include "Musteri.hpp"
 #include "Para.hpp"
+#include "SinirliGunluk.hpp"
 #include "Tarih.hpp"
 #include "VadeliHesap.hpp"
 #include "VadesizHesap.hpp"
@@ -14,6 +17,7 @@
 #include <stdexcept>
 #include <string>
 #include <type_traits>
+#include <vector>
 
 namespace {
 
@@ -308,6 +312,100 @@ void testMusteriVeOrtakHesap() {
     assert(ayse.hesap(0).bakiye() == Para(200000));
 }
 
+void testKuyrukVeGunluk() {
+    using banka::Islem;
+    using banka::IslemTuru;
+    using banka::Kuyruk;
+    using banka::Para;
+    using banka::SinirliGunluk;
+    using banka::Tarih;
+    using banka::VadesizHesap;
+
+    // Bos kuyruk sinir durumlari
+    Kuyruk<int> k;
+    assert(k.bosMu());
+    assert(k.boyut() == 0);
+    assert(!k.cikar());
+    bool onIstisnasi = false;
+    try {
+        (void)k.on();
+    } catch (const std::out_of_range&) {
+        onIstisnasi = true;
+    }
+    assert(onIstisnasi);
+
+    // Tek eleman ekle/cikar ve son_ isaretcisinin sifirlanip yeniden kurulmasi
+    k.ekle(42);
+    assert(k.boyut() == 1);
+    assert(k.on() == 42);
+    assert(k.cikar());
+    assert(k.bosMu());
+    k.ekle(10);
+    k.ekle(20);
+    k.ekle(30);
+    assert(k.boyut() == 3);
+    assert(k.on() == 10);
+
+    // const Kuyruk uzerinde aralik-tabanli for
+    const Kuyruk<int>& ck = k;
+    std::vector<int> sira;
+    for (const auto& x : ck) {
+        sira.push_back(x);
+    }
+    assert((sira == std::vector<int>{10, 20, 30}));
+
+    // Derin kopya ve tasima
+    Kuyruk<int> kopya = ck;
+    assert(kopya.cikar());
+    assert(kopya.on() == 20);
+    assert(k.on() == 10); // orijinal etkilenmedi
+
+    Kuyruk<int> tasinan = std::move(kopya);
+    assert(tasinan.boyut() == 2);
+    assert(tasinan.on() == 20);
+    assert(kopya.bosMu());
+
+    // Kapasitesi 3 olan SinirliGunluk'e 1..5 eklenince 3 4 5 kalir
+    SinirliGunluk<int> gunluk(3);
+    for (int i = 1; i <= 5; ++i) {
+        gunluk.ekle(i);
+    }
+    std::ostringstream oss;
+    for (const auto& x : gunluk) {
+        oss << x << ' ';
+    }
+    assert(oss.str() == "3 4 5 ");
+    assert(gunluk.boyut() == 3);
+
+    // Kapasitesi 0 olan SinirliGunluk sinir durumu
+    SinirliGunluk<int> sifirGunluk(0);
+    sifirGunluk.ekle(99);
+    assert(sifirGunluk.bosMu());
+    assert(sifirGunluk.boyut() == 0);
+
+    // IslemTuru donusumleri
+    IslemTuru cozulmus = IslemTuru::Yatirma;
+    assert(banka::islemTuruOku(banka::islemTuruMetni(IslemTuru::Faiz), cozulmus));
+    assert(cozulmus == IslemTuru::Faiz);
+    assert(!banka::islemTuruOku("GECERSIZ", cozulmus));
+
+    // Hesap islemlerinin gunluge kaydedilmesi
+    VadesizHesap vh("TR0099", Para(0), Para(10000));
+    assert(vh.paraYatir(Para(200000), Tarih{2026, 11, 2}));
+    assert(vh.paraCek(Para(75000), Tarih{2026, 11, 17}));
+    assert(!vh.paraCek(Para(500000), Tarih{2026, 11, 18})); // reddedilen islem gunluge girmez
+    vh.aySonu(Tarih{2026, 12, 31});
+
+    std::vector<Islem> kayitlar;
+    for (const auto& islem : vh.gunluk()) {
+        kayitlar.push_back(islem);
+    }
+    assert(kayitlar.size() == 3);
+    assert(kayitlar[0].tur == IslemTuru::Yatirma && kayitlar[0].sonrakiBakiye == Para(200000));
+    assert(kayitlar[1].tur == IslemTuru::Cekme && kayitlar[1].sonrakiBakiye == Para(125000));
+    assert(kayitlar[2].tur == IslemTuru::AySonuUcret && kayitlar[2].sonrakiBakiye == Para(124500));
+}
+
 } // namespace
 
 int main() {
@@ -317,6 +415,7 @@ int main() {
     testHesapTabani();
     testHesapTurleri();
     testMusteriVeOrtakHesap();
+    testKuyrukVeGunluk();
     std::cout << "Tum testler gecti.\n";
     return 0;
 }

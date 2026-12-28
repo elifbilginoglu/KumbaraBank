@@ -33,7 +33,10 @@ void KrediKartiHesabi::aySonu(const Tarih& bugun) {
     guncelTarih_ = bugun;
     if (bakiye_ < Para(0) && gecikmeFaizOrani_ > 0.0) {
         const Para gecikme = borc().yuzde(gecikmeFaizOrani_);
-        bakiye_ -= gecikme;
+        if (gecikme > Para(0)) {
+            bakiye_ -= gecikme;
+            islemKaydet(Islem{IslemTuru::GecikmeFaizi, gecikme, bakiye_, bugun});
+        }
     }
 }
 

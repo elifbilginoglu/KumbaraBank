@@ -26,7 +26,10 @@ void VadeliHesap::aySonu(const Tarih& bugun) {
     guncelTarih_ = bugun;
     if (bakiye_ > Para(0) && yillikFaizOrani_ > 0.0) {
         const Para faiz = bakiye_.yuzde(yillikFaizOrani_ / 12.0);
-        bakiye_ += faiz;
+        if (faiz > Para(0)) {
+            bakiye_ += faiz;
+            islemKaydet(Islem{IslemTuru::Faiz, faiz, bakiye_, bugun});
+        }
     }
 }
 

@@ -5,8 +5,8 @@
 
 namespace banka {
 
-Hesap::Hesap(std::string no, Para bakiye)
-    : no_(std::move(no)), bakiye_(bakiye) {}
+Hesap::Hesap(std::string no, Para bakiye, std::size_t gunlukKapasitesi)
+    : no_(std::move(no)), bakiye_(bakiye), gunluk_(gunlukKapasitesi) {}
 
 const std::string& Hesap::no() const noexcept {
     return no_;
@@ -25,23 +25,24 @@ void Hesap::tarihAyarla(const Tarih& tarih) noexcept {
 }
 
 bool Hesap::paraYatir(Para tutar) {
-    return paraYatir(tutar, guncelTarih_);
+    return paraYatir(tutar, guncelTarih_, IslemTuru::Yatirma);
 }
 
-bool Hesap::paraYatir(Para tutar, const Tarih& tarih) {
+bool Hesap::paraYatir(Para tutar, const Tarih& tarih, IslemTuru tur) {
     if (tutar <= Para(0)) {
         return false;
     }
     guncelTarih_ = tarih;
     bakiye_ += tutar;
+    islemKaydet(Islem{tur, tutar, bakiye_, tarih});
     return true;
 }
 
 bool Hesap::paraCek(Para tutar) {
-    return paraCek(tutar, guncelTarih_);
+    return paraCek(tutar, guncelTarih_, IslemTuru::Cekme);
 }
 
-bool Hesap::paraCek(Para tutar, const Tarih& tarih) {
+bool Hesap::paraCek(Para tutar, const Tarih& tarih, IslemTuru tur) {
     const Tarih eskiTarih = guncelTarih_;
     guncelTarih_ = tarih;
     if (tutar <= Para(0) || !cekilebilirMi(tutar)) {
@@ -49,7 +50,16 @@ bool Hesap::paraCek(Para tutar, const Tarih& tarih) {
         return false;
     }
     bakiye_ -= tutar;
+    islemKaydet(Islem{tur, tutar, bakiye_, tarih});
     return true;
+}
+
+const SinirliGunluk<Islem>& Hesap::gunluk() const noexcept {
+    return gunluk_;
+}
+
+void Hesap::islemKaydet(const Islem& islem) {
+    gunluk_.ekle(islem);
 }
 
 bool Hesap::cekilebilirMi(Para tutar) const {
