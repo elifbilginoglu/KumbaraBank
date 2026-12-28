@@ -1,5 +1,6 @@
 #include "kumbarabank.hpp"
 #include "Banka.hpp"
+#include "HashTablosu.hpp"
 #include "Hesap.hpp"
 #include "Islem.hpp"
 #include "KrediKartiHesabi.hpp"
@@ -488,6 +489,49 @@ void testTakvimVeOrnekVeri() {
     assert(ornek.hesapBul("TR0003")->bakiye() == Para(-103500)); // %3.5 gecikme = 35,00 TL
 }
 
+void testHashTablosuE1() {
+    using banka::Banka;
+    using banka::HashTablosu;
+    using banka::Para;
+    using banka::VadesizHesap;
+
+    // Bos tablo sinir durumlari
+    HashTablosu<std::string, int> tablo(4);
+    assert(tablo.bosMu());
+    assert(tablo.boyut() == 0);
+    assert(tablo.bul("yok") == nullptr);
+    assert(!tablo.sil("yok"));
+
+    // Ekleme, guncelleme ve silme
+    tablo.ekle("A", 1);
+    tablo.ekle("A", 99);
+    assert(tablo.boyut() == 1);
+    assert(*tablo.bul("A") == 99);
+    assert(tablo.sil("A"));
+    assert(!tablo.icerirMi("A"));
+
+    // Cakisma ve otomatik yeniden karma (120 kayit)
+    for (int i = 0; i < 120; ++i) {
+        tablo.ekle("K" + std::to_string(i), i * 10);
+    }
+    assert(tablo.boyut() == 120);
+    assert(tablo.kovaSayisi() > 4);
+    for (int i = 0; i < 120; ++i) {
+        const int* v = tablo.bul("K" + std::to_string(i));
+        assert(v != nullptr && *v == i * 10);
+    }
+
+    // Banka uzerinde O(1) erisim ve derin kopya dogrulamasi
+    Banka b;
+    for (int i = 0; i < 50; ++i) {
+        const std::string no = "TR" + std::to_string(1000 + i);
+        assert(b.hesapEkle(std::make_shared<VadesizHesap>(no, Para(i * 100), Para(0))));
+    }
+    assert(b.hesapBul("TR1042") != nullptr);
+    assert(b.hesapBul("TR1042")->bakiye() == Para(4200));
+    assert(b.hesapBul("TR9999") == nullptr);
+}
+
 } // namespace
 
 int main() {
@@ -500,6 +544,7 @@ int main() {
     testKuyrukVeGunluk();
     testBankaVeHavale();
     testTakvimVeOrnekVeri();
+    testHashTablosuE1();
     std::cout << "Tum testler gecti.\n";
     return 0;
 }

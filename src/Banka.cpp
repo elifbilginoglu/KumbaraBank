@@ -38,13 +38,16 @@ bool Banka::hesapEkle(std::shared_ptr<Hesap> hesap) {
         return false;
     }
     hesap->tarihAyarla(bugun_);
+    Hesap* gozlemci = hesap.get();
+    const std::string no = hesap->no();
     hesaplar_.push_back(std::move(hesap));
+    hesapIndeksi_.ekle(no, gozlemci);
     return true;
 }
 
 bool Banka::musteriyeHesapBagla(const std::string& musteriNo, const std::string& hesapNo) {
     Musteri* musteri = musteriBul(musteriNo);
-    if (musteri == nullptr) {
+    if (musteri == nullptr || !hesapIndeksi_.icerirMi(hesapNo)) {
         return false;
     }
     for (const auto& h : hesaplar_) {
@@ -56,21 +59,13 @@ bool Banka::musteriyeHesapBagla(const std::string& musteriNo, const std::string&
 }
 
 Hesap* Banka::hesapBul(const std::string& hesapNo) noexcept {
-    for (const auto& h : hesaplar_) {
-        if (h->no() == hesapNo) {
-            return h.get();
-        }
-    }
-    return nullptr;
+    Hesap** bulundu = hesapIndeksi_.bul(hesapNo);
+    return bulundu != nullptr ? *bulundu : nullptr;
 }
 
 const Hesap* Banka::hesapBul(const std::string& hesapNo) const noexcept {
-    for (const auto& h : hesaplar_) {
-        if (h->no() == hesapNo) {
-            return h.get();
-        }
-    }
-    return nullptr;
+    const Hesap* const* bulundu = hesapIndeksi_.bul(hesapNo);
+    return bulundu != nullptr ? *bulundu : nullptr;
 }
 
 std::vector<std::string> Banka::hesapSahipleri(const std::string& hesapNo) const {
