@@ -1,6 +1,7 @@
 #include "Banka.hpp"
 #include "BankaHatalari.hpp"
 #include "KrediKartiHesabi.hpp"
+#include "Obek.hpp"
 #include "VadeliHesap.hpp"
 #include "VadesizHesap.hpp"
 
@@ -194,6 +195,32 @@ bool Banka::ornekVeriEkle() {
     kart->tarihAyarla(bugun_);
 
     return true;
+}
+
+std::vector<Banka::IslemRaporu> Banka::enBuyukIslemler(std::size_t adet) const {
+    auto karsilastir = [](const IslemRaporu& sol, const IslemRaporu& sag) {
+        if (sol.islem.tutar != sag.islem.tutar) {
+            return sol.islem.tutar < sag.islem.tutar;
+        }
+        if (sol.islem.tarih != sag.islem.tarih) {
+            return sol.islem.tarih < sag.islem.tarih;
+        }
+        return sol.hesapNo > sag.hesapNo;
+    };
+
+    Obek<IslemRaporu, decltype(karsilastir)> obek(karsilastir);
+    for (const auto& h : hesaplar_) {
+        for (const auto& islem : h->gunluk()) {
+            obek.ekle(IslemRaporu{h->no(), islem});
+        }
+    }
+
+    std::vector<IslemRaporu> sonuc;
+    while (!obek.bosMu() && sonuc.size() < adet) {
+        sonuc.push_back(obek.tepe());
+        obek.cikar();
+    }
+    return sonuc;
 }
 
 const std::vector<std::shared_ptr<Hesap>>& Banka::hesaplar() const noexcept {
