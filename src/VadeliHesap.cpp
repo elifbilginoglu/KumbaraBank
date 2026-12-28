@@ -1,4 +1,5 @@
 #include "VadeliHesap.hpp"
+#include "BankaHatalari.hpp"
 
 #include <iomanip>
 #include <sstream>
@@ -48,6 +49,18 @@ std::string VadeliHesap::turKodu() const {
 
 bool VadeliHesap::cekilebilirMi(Para tutar) const {
     return guncelTarih_ >= vadeTarihi_ && tutar <= bakiye_;
+}
+
+void VadeliHesap::cekimDogrula(Para tutar) const {
+    if (guncelTarih_ < vadeTarihi_) {
+        std::ostringstream oss;
+        oss << "[Vadeli] " << no_
+            << ": vade dolmadan cekim yapilamaz (vade " << vadeTarihi_ << ").";
+        throw VadeDolmadi(oss.str());
+    }
+    if (tutar > bakiye_) {
+        throw YetersizBakiye("[Vadeli] " + no_ + ": yetersiz bakiye.");
+    }
 }
 
 } // namespace banka

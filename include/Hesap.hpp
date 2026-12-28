@@ -28,6 +28,7 @@ public:
     bool paraYatir(Para tutar, const Tarih& tarih, IslemTuru tur = IslemTuru::Yatirma);
     bool paraCek(Para tutar);
     bool paraCek(Para tutar, const Tarih& tarih, IslemTuru tur = IslemTuru::Cekme);
+    void paraCekIstisnali(Para tutar, const Tarih& tarih, IslemTuru tur = IslemTuru::Cekme);
 
     const SinirliGunluk<Islem>& gunluk() const noexcept;
     void islemKaydet(const Islem& islem);
@@ -38,6 +39,7 @@ public:
 
 protected:
     virtual bool cekilebilirMi(Para tutar) const;
+    virtual void cekimDogrula(Para tutar) const;
 
     std::string no_;
     Para bakiye_;

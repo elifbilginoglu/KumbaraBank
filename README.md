@@ -68,7 +68,7 @@ kumbarabank/
 ## Hedeflenen Ek Puan Maddeleri (E1–E6)
 
 - [x] **E1 (+3)** `[hash tablosu]` Kendi `HashTablosu<K, V>` şablonu ile hesap numarasına göre O(1) erişim
-- [ ] **E2 (+4)** `[istisnalar]` `BankaHatasi` tabanından `YetersizBakiye`, `HesapBulunamadi`, `VadeDolmadi` ile güçlü garanti
+- [x] **E2 (+4)** `[istisnalar]` `BankaHatasi` tabanından `YetersizBakiye`, `HesapBulunamadi`, `VadeDolmadi` ile güçlü garanti
 - [ ] **E3 (+3)** `[öbek]` Kendi `Obek<T>` şablonu ile tüm hesaplardaki en büyük 10 işlem
 - [ ] **E4 (+2)** `[ikili arama ağacı]` Kendi `IkiliAramaAgaci<T>` şablonu ile ada göre alfabetik müşteri dizini
 - [ ] **E5 (+3)** `[generic algoritmalar]` Kendi `filtrele`, `topla`, `sirala` şablonları ile raporlar

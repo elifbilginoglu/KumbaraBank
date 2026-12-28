@@ -31,6 +31,10 @@ public:
     bool paraCek(const std::string& hesapNo, Para tutar);
     bool havale(const std::string& kaynakNo, const std::string& hedefNo, Para tutar);
 
+    void paraYatirGuvenli(const std::string& hesapNo, Para tutar);
+    void paraCekGuvenli(const std::string& hesapNo, Para tutar);
+    void havaleGuvenli(const std::string& kaynakNo, const std::string& hedefNo, Para tutar);
+
     Tarih bugun() const noexcept;
     void tarihAyarla(const Tarih& yeniTarih) noexcept;
     std::size_t aySonunuIslet();

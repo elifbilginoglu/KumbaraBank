@@ -23,6 +23,7 @@ public:
 
 protected:
     bool cekilebilirMi(Para tutar) const override;
+    void cekimDogrula(Para tutar) const override;
 
 private:
     Para limit_;

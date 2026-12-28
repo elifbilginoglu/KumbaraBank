@@ -1,4 +1,5 @@
 #include "Banka.hpp"
+#include "BankaHatalari.hpp"
 #include "KrediKartiHesabi.hpp"
 #include "VadeliHesap.hpp"
 #include "VadesizHesap.hpp"
@@ -79,32 +80,69 @@ std::vector<std::string> Banka::hesapSahipleri(const std::string& hesapNo) const
 }
 
 bool Banka::paraYatir(const std::string& hesapNo, Para tutar) {
-    Hesap* h = hesapBul(hesapNo);
-    if (h == nullptr) {
+    try {
+        paraYatirGuvenli(hesapNo, tutar);
+        return true;
+    } catch (const BankaHatasi&) {
         return false;
     }
-    return h->paraYatir(tutar, bugun_);
 }
 
 bool Banka::paraCek(const std::string& hesapNo, Para tutar) {
-    Hesap* h = hesapBul(hesapNo);
-    if (h == nullptr) {
+    try {
+        paraCekGuvenli(hesapNo, tutar);
+        return true;
+    } catch (const BankaHatasi&) {
         return false;
     }
-    return h->paraCek(tutar, bugun_);
 }
 
 bool Banka::havale(const std::string& kaynakNo, const std::string& hedefNo, Para tutar) {
+    try {
+        havaleGuvenli(kaynakNo, hedefNo, tutar);
+        return true;
+    } catch (const BankaHatasi&) {
+        return false;
+    }
+}
+
+void Banka::paraYatirGuvenli(const std::string& hesapNo, Para tutar) {
+    Hesap* h = hesapBul(hesapNo);
+    if (h == nullptr) {
+        throw HesapBulunamadi(hesapNo);
+    }
+    if (tutar <= Para(0)) {
+        throw BankaHatasi("Yatirilacak tutar sifirdan buyuk olmalidir.");
+    }
+    h->paraYatir(tutar, bugun_);
+}
+
+void Banka::paraCekGuvenli(const std::string& hesapNo, Para tutar) {
+    Hesap* h = hesapBul(hesapNo);
+    if (h == nullptr) {
+        throw HesapBulunamadi(hesapNo);
+    }
+    h->paraCekIstisnali(tutar, bugun_);
+}
+
+void Banka::havaleGuvenli(const std::string& kaynakNo, const std::string& hedefNo, Para tutar) {
     Hesap* kaynak = hesapBul(kaynakNo);
+    if (kaynak == nullptr) {
+        throw HesapBulunamadi(kaynakNo);
+    }
     Hesap* hedef = hesapBul(hedefNo);
-    if (kaynak == nullptr || hedef == nullptr || kaynak == hedef || tutar <= Para(0)) {
-        return false;
+    if (hedef == nullptr) {
+        throw HesapBulunamadi(hedefNo);
     }
-    if (!kaynak->paraCek(tutar, bugun_, IslemTuru::HavaleGiden)) {
-        return false;
+    if (kaynak == hedef) {
+        throw BankaHatasi("Ayni hesaba havale yapilamaz.");
     }
+    if (tutar <= Para(0)) {
+        throw BankaHatasi("Havale tutari sifirdan buyuk olmalidir.");
+    }
+    // Guclu garanti: once cekim dogrulanip uygulanir; hata firlarsa iki hesap da degismez.
+    kaynak->paraCekIstisnali(tutar, bugun_, IslemTuru::HavaleGiden);
     hedef->paraYatir(tutar, bugun_, IslemTuru::HavaleGelen);
-    return true;
 }
 
 Tarih Banka::bugun() const noexcept {

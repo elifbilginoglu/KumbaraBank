@@ -1,4 +1,5 @@
 #include "Banka.hpp"
+#include "BankaHatalari.hpp"
 #include "KrediKartiHesabi.hpp"
 #include "Musteri.hpp"
 #include "Para.hpp"
@@ -224,10 +225,11 @@ int main() {
                 std::string hesapNo;
                 banka::Para tutar{};
                 if (satirOku("Hesap no: ", hesapNo) && paraOku("Tutar (TL): ", tutar)) {
-                    if (banka.paraYatir(hesapNo, tutar)) {
+                    try {
+                        banka.paraYatirGuvenli(hesapNo, tutar);
                         std::cout << "Para yatirildi.\n";
-                    } else {
-                        std::cout << "Para yatirilamadi.\n";
+                    } catch (const banka::BankaHatasi& e) {
+                        std::cout << "Hata: " << e.what() << '\n';
                     }
                 }
                 break;
@@ -236,10 +238,11 @@ int main() {
                 std::string hesapNo;
                 banka::Para tutar{};
                 if (satirOku("Hesap no: ", hesapNo) && paraOku("Tutar (TL): ", tutar)) {
-                    if (banka.paraCek(hesapNo, tutar)) {
+                    try {
+                        banka.paraCekGuvenli(hesapNo, tutar);
                         std::cout << "Para cekildi.\n";
-                    } else {
-                        std::cout << "Para cekilemedi (hesap, bakiye veya vade kisiti).\n";
+                    } catch (const banka::BankaHatasi& e) {
+                        std::cout << "Hata: " << e.what() << '\n';
                     }
                 }
                 break;
@@ -251,10 +254,11 @@ int main() {
                 if (satirOku("Kaynak hesap no: ", kaynak) &&
                     satirOku("Hedef hesap no: ", hedef) &&
                     paraOku("Tutar (TL): ", tutar)) {
-                    if (banka.havale(kaynak, hedef, tutar)) {
+                    try {
+                        banka.havaleGuvenli(kaynak, hedef, tutar);
                         std::cout << "Havale tamamlandi.\n";
-                    } else {
-                        std::cout << "Havale yapilamadi (hicbir hesap degismedi).\n";
+                    } catch (const banka::BankaHatasi& e) {
+                        std::cout << "Hata: " << e.what() << " (hicbir hesap degismedi)\n";
                     }
                 }
                 break;

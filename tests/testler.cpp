@@ -1,5 +1,6 @@
 #include "kumbarabank.hpp"
 #include "Banka.hpp"
+#include "BankaHatalari.hpp"
 #include "HashTablosu.hpp"
 #include "Hesap.hpp"
 #include "Islem.hpp"
@@ -532,6 +533,67 @@ void testHashTablosuE1() {
     assert(b.hesapBul("TR9999") == nullptr);
 }
 
+void testIstisnalarVeGucluGarantiE2() {
+    using banka::Banka;
+    using banka::BankaHatasi;
+    using banka::HesapBulunamadi;
+    using banka::Para;
+    using banka::VadeDolmadi;
+    using banka::YetersizBakiye;
+
+    Banka b;
+    assert(b.ornekVeriEkle());
+
+    const Para tr1Once = b.hesapBul("TR0001")->bakiye();
+    const std::size_t tr1GunlukOnce = b.hesapBul("TR0001")->gunluk().boyut();
+    const Para tr2Once = b.hesapBul("TR0002")->bakiye();
+    const std::size_t tr2GunlukOnce = b.hesapBul("TR0002")->gunluk().boyut();
+
+    // HesapBulunamadi
+    bool yakalandi = false;
+    try {
+        b.havaleGuvenli("YOK", "TR0001", Para(100));
+    } catch (const HesapBulunamadi&) {
+        yakalandi = true;
+    }
+    assert(yakalandi);
+
+    // YetersizBakiye + guclu garanti (iki bakiye ve gunlukler degismez)
+    yakalandi = false;
+    try {
+        b.havaleGuvenli("TR0001", "TR0002", Para(500000));
+    } catch (const YetersizBakiye&) {
+        yakalandi = true;
+    }
+    assert(yakalandi);
+    assert(b.hesapBul("TR0001")->bakiye() == tr1Once);
+    assert(b.hesapBul("TR0001")->gunluk().boyut() == tr1GunlukOnce);
+    assert(b.hesapBul("TR0002")->bakiye() == tr2Once);
+    assert(b.hesapBul("TR0002")->gunluk().boyut() == tr2GunlukOnce);
+
+    // VadeDolmadi + guclu garanti
+    yakalandi = false;
+    try {
+        b.havaleGuvenli("TR0002", "TR0001", Para(50000));
+    } catch (const VadeDolmadi&) {
+        yakalandi = true;
+    }
+    assert(yakalandi);
+    assert(b.hesapBul("TR0001")->bakiye() == tr1Once);
+    assert(b.hesapBul("TR0001")->gunluk().boyut() == tr1GunlukOnce);
+    assert(b.hesapBul("TR0002")->bakiye() == tr2Once);
+    assert(b.hesapBul("TR0002")->gunluk().boyut() == tr2GunlukOnce);
+
+    // Ayni hesap / negatif tutar -> BankaHatasi
+    yakalandi = false;
+    try {
+        b.havaleGuvenli("TR0001", "TR0001", Para(100));
+    } catch (const BankaHatasi&) {
+        yakalandi = true;
+    }
+    assert(yakalandi);
+}
+
 } // namespace
 
 int main() {
@@ -545,6 +607,7 @@ int main() {
     testBankaVeHavale();
     testTakvimVeOrnekVeri();
     testHashTablosuE1();
+    testIstisnalarVeGucluGarantiE2();
     std::cout << "Tum testler gecti.\n";
     return 0;
 }

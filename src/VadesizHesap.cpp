@@ -1,4 +1,5 @@
 #include "VadesizHesap.hpp"
+#include "BankaHatalari.hpp"
 
 #include <sstream>
 #include <utility>
@@ -42,6 +43,12 @@ std::string VadesizHesap::turKodu() const {
 
 bool VadesizHesap::cekilebilirMi(Para tutar) const {
     return tutar <= bakiye_ + ekHesapLimiti_;
+}
+
+void VadesizHesap::cekimDogrula(Para tutar) const {
+    if (!cekilebilirMi(tutar)) {
+        throw YetersizBakiye("[Vadesiz] " + no_ + ": bakiye ve ek hesap limiti yetersiz.");
+    }
 }
 
 } // namespace banka

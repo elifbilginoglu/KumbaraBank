@@ -1,4 +1,5 @@
 #include "KrediKartiHesabi.hpp"
+#include "BankaHatalari.hpp"
 
 #include <sstream>
 #include <utility>
@@ -53,6 +54,12 @@ std::string KrediKartiHesabi::turKodu() const {
 
 bool KrediKartiHesabi::cekilebilirMi(Para tutar) const {
     return tutar <= limit_ + bakiye_;
+}
+
+void KrediKartiHesabi::cekimDogrula(Para tutar) const {
+    if (!cekilebilirMi(tutar)) {
+        throw YetersizBakiye("[KrediKarti] " + no_ + ": kart limiti yetersiz.");
+    }
 }
 
 } // namespace banka

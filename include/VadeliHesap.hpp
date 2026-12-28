@@ -21,6 +21,7 @@ public:
 
 protected:
     bool cekilebilirMi(Para tutar) const override;
+    void cekimDogrula(Para tutar) const override;
 
 private:
     Tarih vadeTarihi_;

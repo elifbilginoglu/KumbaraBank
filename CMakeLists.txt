@@ -10,6 +10,7 @@ add_library(cekirdek
     src/Para.cpp
     src/Tarih.cpp
     src/Islem.cpp
+    src/BankaHatalari.cpp
     src/Hesap.cpp
     src/VadesizHesap.cpp
     src/VadeliHesap.cpp
