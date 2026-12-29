@@ -76,11 +76,13 @@ kumbarabank/
 
 ## Ekip Üyeleri
 
-- *(Teslim öncesi güncellenecek)*
+- Elif Bilginoglu (`@elifbilginoglu`)
+- Zühal Pelin İldeniz (`@plnldnz`)
+- Irmak Çetinöz (`@irmakcetinozz`)
 
 ## Belgeler ve Demo
 
 - Yapay Zekâ Kullanım Kaydı: [docs/yz-kayit.md](docs/yz-kayit.md)
-- Proje Raporu: `docs/rapor.pdf` *(hazırlanacak)*
-- UML Sınıf Diyagramı: `docs/sinif-diyagrami.png` *(hazırlanacak)*
-- Demo Videosu: *(bağlantı eklenecek)*
+- Proje Raporu (5 sayfa): [docs/rapor.pdf](docs/rapor.pdf)
+- UML Sınıf Diyagramı: [docs/sinif-diyagrami.png](docs/sinif-diyagrami.png) · Mermaid kaynağı: [docs/sinif-diyagrami.mmd](docs/sinif-diyagrami.mmd)
+- Demo Videosu: *(3–5 dk video çekildikten sonra bağlantı eklenecek)*

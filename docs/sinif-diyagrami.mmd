@@ -1,0 +1,216 @@
+classDiagram
+    direction TB
+
+    class Banka {
+        -hesaplar_ : vector~shared_ptr~Hesap~~
+        -hesapIndeksi_ : HashTablosu~string, Hesap*~
+        -musteriler_ : vector~Musteri~
+        -bugun_ : Tarih
+        +musteriEkle(m) bool
+        +hesapEkle(hesap) bool
+        +musteriyeHesapBagla(mNo, hNo) bool
+        +hesapBul(hesapNo) Hesap*
+        +havale(kaynak, hedef, tutar) bool
+        +havaleGuvenli(kaynak, hedef, tutar) void
+        +aySonunuIslet() size_t
+        +ornekVeriEkle() bool
+        +enBuyukIslemler(adet) vector~IslemRaporu~
+        +alfabetikMusteriDizini() vector~const Musteri*~
+        +eksiBakiyeliHesaplar() vector~shared_ptr~Hesap~~
+        +toplamMevduat() Para
+        +bakiyeyeGoreSiraliHesaplar(azalan) vector
+        +dosyayaKaydet(yol) bool
+        +dosyadanYukle(yol) bool
+    }
+
+    class Musteri {
+        -no_ : string
+        -ad_ : string
+        -hesaplar_ : vector~shared_ptr~Hesap~~
+        +no() const string&
+        +ad() const string&
+        +hesapBagla(hesap) bool
+        +hesap(indeks) Hesap&
+        +hesabaSahipMi(hesapNo) bool
+    }
+
+    class DosyaDeposu {
+        +kaydet(banka, yol)$ bool
+        +yukle(banka, yol)$ bool
+    }
+
+    class Hesap {
+        <<abstract>>
+        #no_ : string
+        #bakiye_ : Para
+        #guncelTarih_ : Tarih
+        #gunluk_ : SinirliGunluk~Islem~
+        +Hesap(const Hesap&) = delete
+        +operator=(const Hesap&) = delete
+        +~Hesap()*
+        +paraYatir(tutar, tarih, tur) bool
+        +paraCek(tutar, tarih, tur) bool
+        +paraCekIstisnali(tutar, tarih, tur) void
+        +aySonu(bugun)* void
+        +ozet()* string
+        +turKodu()* string
+        #cekilebilirMi(tutar) bool
+        #cekimDogrula(tutar) void
+    }
+
+    class VadesizHesap {
+        -ekHesapLimiti_ : Para
+        -aylikUcret_ : Para
+        +aySonu(bugun) void
+        +ozet() string
+        +turKodu() string
+        #cekilebilirMi(tutar) bool
+        #cekimDogrula(tutar) void
+    }
+
+    class VadeliHesap {
+        -vadeTarihi_ : Tarih
+        -yillikFaizOrani_ : double
+        +aySonu(bugun) void
+        +ozet() string
+        +turKodu() string
+        #cekilebilirMi(tutar) bool
+        #cekimDogrula(tutar) void
+    }
+
+    class KrediKartiHesabi {
+        -limit_ : Para
+        -gecikmeFaizOrani_ : double
+        +borc() Para
+        +kullanilabilirLimit() Para
+        +aySonu(bugun) void
+        +ozet() string
+        +turKodu() string
+        #cekilebilirMi(tutar) bool
+        #cekimDogrula(tutar) void
+    }
+
+    class Para {
+        -kurus_ : long long
+        +kurus() long long
+        +yuzde(oran) Para
+        +operator+ / - / * / += / -=
+        +operator== / operator<=>
+    }
+
+    class Tarih {
+        +yil : int
+        +ay : int
+        +gun : int
+        +artikYilMi(yil)$ bool
+        +ayinGunSayisi(yil, ay)$ int
+        +gecerliMi() bool
+        +sonrakiAySonu() Tarih
+        +operator== / operator<=>
+    }
+
+    class IslemTuru {
+        <<enumeration>>
+        Yatirma
+        Cekme
+        HavaleGelen
+        HavaleGiden
+        AySonuUcret
+        Faiz
+        GecikmeFaizi
+    }
+
+    class Islem {
+        +tur : IslemTuru
+        +tutar : Para
+        +sonrakiBakiye : Para
+        +tarih : Tarih
+    }
+
+    class Kuyruk~T~ {
+        -bas_ : unique_ptr~Dugum~
+        -son_ : Dugum*
+        -boyut_ : size_t
+        +ekle(deger) void
+        +cikar() bool
+        +on() T&
+        +begin() const_iterator
+        +end() const_iterator
+    }
+
+    class SinirliGunluk~T~ {
+        -kuyruk_ : Kuyruk~T~
+        -kapasite_ : size_t
+        +ekle(kayit) void
+        +boyut() size_t
+        +begin() const_iterator
+        +end() const_iterator
+    }
+
+    class HashTablosu~K, V~ {
+        -kovalar_ : vector~unique_ptr~Dugum~~
+        -boyut_ : size_t
+        +ekle(anahtar, deger) void
+        +bul(anahtar) V*
+        +sil(anahtar) bool
+        +icerirMi(anahtar) bool
+    }
+
+    class Obek~T~ {
+        -veri_ : vector~T~
+        +ekle(deger) void
+        +cikar() bool
+        +tepe() const T&
+        +boyut() size_t
+    }
+
+    class IkiliAramaAgaci~T~ {
+        -kok_ : unique_ptr~Dugum~
+        -boyut_ : size_t
+        +ekle(deger) bool
+        +icerirMi(deger) bool
+        +icSiraGez(islev) void
+        +icSiraListe() vector~T~
+    }
+
+    class Algoritmalar {
+        <<header>>
+        +filtrele(kap, kosul)$ vector
+        +topla(kap, baslangic, fn)$ Sonuc
+        +sirala(dizi, cmp)$ void
+    }
+
+    class BankaHatasi {
+        +runtime_error
+    }
+    class YetersizBakiye
+    class HesapBulunamadi
+    class VadeDolmadi
+
+    Hesap <|-- VadesizHesap
+    Hesap <|-- VadeliHesap
+    Hesap <|-- KrediKartiHesabi
+
+    BankaHatasi <|-- YetersizBakiye
+    BankaHatasi <|-- HesapBulunamadi
+    BankaHatasi <|-- VadeDolmadi
+
+    Banka "1" *-- "0..*" Musteri : sahip
+    Banka "1" o-- "0..*" Hesap : shared_ptr
+    Musteri "0..*" o-- "0..*" Hesap : shared_ptr (ortak)
+    Banka "1" *-- "1" HashTablosu~K, V~ : O(1) indeks
+    HashTablosu~K, V~ ..> Hesap : gozlemci Hesap*
+
+    Hesap "1" *-- "1" SinirliGunluk~T~ : islem gunlugu
+    SinirliGunluk~T~ "1" *-- "1" Kuyruk~T~ : kompozisyon
+    SinirliGunluk~T~ ..> Islem : kayit
+    Islem --> IslemTuru
+    Islem --> Para
+    Islem --> Tarih
+
+    DosyaDeposu ..> Banka : kaydet / yukle
+    Banka ..> Obek~T~ : E3 en buyuk 10
+    Banka ..> IkiliAramaAgaci~T~ : E4 dizin
+    Banka ..> Algoritmalar : E5 raporlar
+    Banka ..> BankaHatasi : E2 guclu garanti
+    Hesap ..> BankaHatasi : cekimDogrula
