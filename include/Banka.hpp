@@ -47,6 +47,7 @@ public:
     bool ornekVeriEkle();
 
     std::vector<IslemRaporu> enBuyukIslemler(std::size_t adet = 10) const;
+    std::vector<const Musteri*> alfabetikMusteriDizini() const;
 
     const std::vector<std::shared_ptr<Hesap>>& hesaplar() const noexcept;
     const std::vector<Musteri>& musteriler() const noexcept;

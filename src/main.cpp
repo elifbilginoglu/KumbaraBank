@@ -176,6 +176,7 @@ void hesapAc(banka::Banka& banka) {
 void raporlariGoster(const banka::Banka& banka) {
     std::cout << "\n--- Raporlar ---\n"
               << "1) En buyuk 10 islem\n"
+              << "2) Alfabetik musteri dizini\n"
               << "Seciminiz: ";
     int alt = 0;
     if (!menuSecimiOku(alt)) {
@@ -191,6 +192,16 @@ void raporlariGoster(const banka::Banka& banka) {
         for (std::size_t i = 0; i < liste.size(); ++i) {
             std::cout << "  " << (i + 1) << ". [" << liste[i].hesapNo << "] "
                       << liste[i].islem << '\n';
+        }
+    } else if (alt == 2) {
+        const auto dizin = banka.alfabetikMusteriDizini();
+        if (dizin.empty()) {
+            std::cout << "  (kayitli musteri yok)\n";
+            return;
+        }
+        std::cout << "Alfabetik musteri dizini:\n";
+        for (const auto* m : dizin) {
+            std::cout << "  " << m->ad() << " (" << m->no() << ")\n";
         }
     } else {
         std::cout << "Gecersiz rapor secimi.\n";

@@ -1,5 +1,6 @@
 #include "Banka.hpp"
 #include "BankaHatalari.hpp"
+#include "IkiliAramaAgaci.hpp"
 #include "KrediKartiHesabi.hpp"
 #include "Obek.hpp"
 #include "VadeliHesap.hpp"
@@ -221,6 +222,21 @@ std::vector<Banka::IslemRaporu> Banka::enBuyukIslemler(std::size_t adet) const {
         obek.cikar();
     }
     return sonuc;
+}
+
+std::vector<const Musteri*> Banka::alfabetikMusteriDizini() const {
+    auto karsilastir = [](const Musteri* sol, const Musteri* sag) {
+        if (sol->ad() != sag->ad()) {
+            return sol->ad() < sag->ad();
+        }
+        return sol->no() < sag->no();
+    };
+
+    IkiliAramaAgaci<const Musteri*, decltype(karsilastir)> agac(karsilastir);
+    for (const auto& m : musteriler_) {
+        agac.ekle(&m);
+    }
+    return agac.icSiraListe();
 }
 
 const std::vector<std::shared_ptr<Hesap>>& Banka::hesaplar() const noexcept {

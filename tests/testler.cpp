@@ -3,6 +3,7 @@
 #include "BankaHatalari.hpp"
 #include "HashTablosu.hpp"
 #include "Hesap.hpp"
+#include "IkiliAramaAgaci.hpp"
 #include "Islem.hpp"
 #include "KrediKartiHesabi.hpp"
 #include "Kuyruk.hpp"
@@ -644,6 +645,46 @@ void testObekE3() {
     }
 }
 
+void testIkiliAramaAgaciE4() {
+    using banka::Banka;
+    using banka::IkiliAramaAgaci;
+    using banka::Musteri;
+
+    // Bos agac sinir durumlari
+    IkiliAramaAgaci<int> agac;
+    assert(agac.bosMu());
+    assert(agac.boyut() == 0);
+    assert(!agac.icerirMi(10));
+    assert(agac.icSiraListe().empty());
+
+    // Tek dugum
+    assert(agac.ekle(20));
+    assert(!agac.ekle(20)); // mukerrer reddi
+    assert(agac.boyut() == 1);
+    assert(agac.icerirMi(20));
+
+    // Ters sirali ve karisik ekleme + ic sira gezinme
+    for (int x : {15, 10, 5, 30, 25}) {
+        assert(agac.ekle(x));
+    }
+    assert((agac.icSiraListe() == std::vector<int>{5, 10, 15, 20, 25, 30}));
+
+    // Banka alfabetik musteri dizini (ayni ada sahip iki musteri dahil)
+    Banka b;
+    assert(b.alfabetikMusteriDizini().empty());
+    assert(b.musteriEkle(Musteri("M3", "Zeynep Demir")));
+    assert(b.musteriEkle(Musteri("M1", "Ayse Yilmaz")));
+    assert(b.musteriEkle(Musteri("M2", "Mehmet Kaya")));
+    assert(b.musteriEkle(Musteri("M4", "Ayse Yilmaz")));
+
+    const auto dizin = b.alfabetikMusteriDizini();
+    assert(dizin.size() == 4);
+    assert(dizin[0]->ad() == "Ayse Yilmaz" && dizin[0]->no() == "M1");
+    assert(dizin[1]->ad() == "Ayse Yilmaz" && dizin[1]->no() == "M4");
+    assert(dizin[2]->ad() == "Mehmet Kaya");
+    assert(dizin[3]->ad() == "Zeynep Demir");
+}
+
 } // namespace
 
 int main() {
@@ -659,6 +700,7 @@ int main() {
     testHashTablosuE1();
     testIstisnalarVeGucluGarantiE2();
     testObekE3();
+    testIkiliAramaAgaciE4();
     std::cout << "Tum testler gecti.\n";
     return 0;
 }
