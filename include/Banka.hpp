@@ -52,6 +52,9 @@ public:
     Para toplamMevduat() const;
     std::vector<std::shared_ptr<Hesap>> bakiyeyeGoreSiraliHesaplar(bool azalan = true) const;
 
+    bool dosyayaKaydet(const std::string& dosyaYolu) const;
+    bool dosyadanYukle(const std::string& dosyaYolu);
+
     const std::vector<std::shared_ptr<Hesap>>& hesaplar() const noexcept;
     const std::vector<Musteri>& musteriler() const noexcept;
 

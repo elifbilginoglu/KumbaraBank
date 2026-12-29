@@ -17,6 +17,8 @@
 #include "VadesizHesap.hpp"
 
 #include <cassert>
+#include <filesystem>
+#include <fstream>
 #include <iostream>
 #include <memory>
 #include <sstream>
@@ -730,6 +732,56 @@ void testAlgoritmalarE5() {
     assert(artan[2]->no() == "TR0002");
 }
 
+void testDosyaAkislariE6() {
+    using banka::Banka;
+    using banka::Para;
+
+    const std::string dosyaYolu = "kumbarabank_test_e6.txt";
+    std::filesystem::remove(dosyaYolu);
+
+    Banka kaynak;
+    assert(kaynak.ornekVeriEkle());
+    assert(kaynak.dosyayaKaydet(dosyaYolu));
+
+    // Ortak hesap dosyada yalnizca BIR KEZ yazilmis olmali
+    std::ifstream okuma(dosyaYolu);
+    assert(okuma.is_open());
+    int ortakHesapSatiriSayisi = 0;
+    std::string satir;
+    while (std::getline(okuma, satir)) {
+        if (satir.rfind("HESAP;VADESIZ;TR0001;", 0) == 0) {
+            ++ortakHesapSatiriSayisi;
+        }
+    }
+    okuma.close();
+    assert(ortakHesapSatiriSayisi == 1);
+
+    // Yeni bir Banka'ya yukle
+    Banka yuklenen;
+    assert(yuklenen.dosyadanYukle(dosyaYolu));
+    assert(yuklenen.bugun() == kaynak.bugun());
+    assert(yuklenen.hesaplar().size() == 3);
+    assert(yuklenen.musteriler().size() == 3);
+    assert(yuklenen.hesapBul("TR0001")->bakiye() == Para(125000));
+    assert(yuklenen.hesapBul("TR0001")->gunluk().boyut() == 2);
+    assert(yuklenen.hesapBul("TR0002")->bakiye() == Para(1000000));
+    assert(yuklenen.hesapBul("TR0003")->bakiye() == Para(-100000));
+
+    // Ortak hesap iki musteride AYNI shared_ptr nesnesi olmali
+    auto* m1 = yuklenen.musteriBul("M001");
+    auto* m2 = yuklenen.musteriBul("M002");
+    assert(m1 != nullptr && m2 != nullptr);
+    assert(&m1->hesap(0) == &m2->hesap(0));
+    assert(m1->hesap(0).paraYatir(Para(50000)));
+    assert(m2->hesap(0).bakiye() == Para(175000));
+
+    // Olmayan dosya sinir durumu (mevcut durum bozulmaz)
+    assert(!yuklenen.dosyadanYukle("olmayan_dosya_xyz.txt"));
+    assert(yuklenen.hesapBul("TR0001")->bakiye() == Para(175000));
+
+    std::filesystem::remove(dosyaYolu);
+}
+
 } // namespace
 
 int main() {
@@ -747,6 +799,7 @@ int main() {
     testObekE3();
     testIkiliAramaAgaciE4();
     testAlgoritmalarE5();
+    testDosyaAkislariE6();
     std::cout << "Tum testler gecti.\n";
     return 0;
 }

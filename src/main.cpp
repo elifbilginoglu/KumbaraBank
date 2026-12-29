@@ -245,7 +245,8 @@ int main() {
                   << "1) Musteri ekle   2) Hesap ac         3) Ortak hesaba ortak ekle\n"
                   << "4) Para yatir     5) Para cek         6) Havale\n"
                   << "7) Hesap ozeti    8) Ay sonunu islet  9) Ornek veri yukle\n"
-                  << "10) Raporlar      0) Cikis\n"
+                  << "10) Raporlar      11) Dosyaya kaydet   12) Dosyadan yukle\n"
+                  << "0) Cikis\n"
                   << "Seciminiz: ";
 
         if (!menuSecimiOku(secim)) {
@@ -342,6 +343,28 @@ int main() {
             case 10:
                 raporlariGoster(banka);
                 break;
+            case 11: {
+                std::string yol;
+                if (satirOku("Kayit dosya yolu (orn. veri.txt): ", yol)) {
+                    if (banka.dosyayaKaydet(yol)) {
+                        std::cout << "Veriler kaydedildi: " << yol << '\n';
+                    } else {
+                        std::cout << "Dosyaya kaydetme basarisiz.\n";
+                    }
+                }
+                break;
+            }
+            case 12: {
+                std::string yol;
+                if (satirOku("Yuklenecek dosya yolu: ", yol)) {
+                    if (banka.dosyadanYukle(yol)) {
+                        std::cout << "Veriler yuklendi: " << yol << '\n';
+                    } else {
+                        std::cout << "Dosyadan yukleme basarisiz (mevcut durum korundu).\n";
+                    }
+                }
+                break;
+            }
             case 0:
                 std::cout << "Cikiliyor...\n";
                 break;

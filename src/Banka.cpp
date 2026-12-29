@@ -1,6 +1,7 @@
 #include "Banka.hpp"
 #include "Algoritmalar.hpp"
 #include "BankaHatalari.hpp"
+#include "DosyaDeposu.hpp"
 #include "IkiliAramaAgaci.hpp"
 #include "KrediKartiHesabi.hpp"
 #include "Obek.hpp"
@@ -264,6 +265,14 @@ std::vector<std::shared_ptr<Hesap>> Banka::bakiyeyeGoreSiraliHesaplar(bool azala
         });
     }
     return kopya;
+}
+
+bool Banka::dosyayaKaydet(const std::string& dosyaYolu) const {
+    return DosyaDeposu::kaydet(*this, dosyaYolu);
+}
+
+bool Banka::dosyadanYukle(const std::string& dosyaYolu) {
+    return DosyaDeposu::yukle(*this, dosyaYolu);
 }
 
 const std::vector<std::shared_ptr<Hesap>>& Banka::hesaplar() const noexcept {
