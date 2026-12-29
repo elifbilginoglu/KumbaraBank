@@ -1,8 +1,10 @@
 #include "kumbarabank.hpp"
+#include "Algoritmalar.hpp"
 #include "Banka.hpp"
 #include "BankaHatalari.hpp"
 #include "HashTablosu.hpp"
 #include "Hesap.hpp"
+#include "IkiliAramaAgaci.hpp"
 #include "Islem.hpp"
 #include "KrediKartiHesabi.hpp"
 #include "Kuyruk.hpp"
@@ -644,6 +646,90 @@ void testObekE3() {
     }
 }
 
+void testIkiliAramaAgaciE4() {
+    using banka::Banka;
+    using banka::IkiliAramaAgaci;
+    using banka::Musteri;
+
+    // Bos agac sinir durumlari
+    IkiliAramaAgaci<int> agac;
+    assert(agac.bosMu());
+    assert(agac.boyut() == 0);
+    assert(!agac.icerirMi(10));
+    assert(agac.icSiraListe().empty());
+
+    // Tek dugum
+    assert(agac.ekle(20));
+    assert(!agac.ekle(20)); // mukerrer reddi
+    assert(agac.boyut() == 1);
+    assert(agac.icerirMi(20));
+
+    // Ters sirali ve karisik ekleme + ic sira gezinme
+    for (int x : {15, 10, 5, 30, 25}) {
+        assert(agac.ekle(x));
+    }
+    assert((agac.icSiraListe() == std::vector<int>{5, 10, 15, 20, 25, 30}));
+
+    // Banka alfabetik musteri dizini (ayni ada sahip iki musteri dahil)
+    Banka b;
+    assert(b.alfabetikMusteriDizini().empty());
+    assert(b.musteriEkle(Musteri("M3", "Zeynep Demir")));
+    assert(b.musteriEkle(Musteri("M1", "Ayse Yilmaz")));
+    assert(b.musteriEkle(Musteri("M2", "Mehmet Kaya")));
+    assert(b.musteriEkle(Musteri("M4", "Ayse Yilmaz")));
+
+    const auto dizin = b.alfabetikMusteriDizini();
+    assert(dizin.size() == 4);
+    assert(dizin[0]->ad() == "Ayse Yilmaz" && dizin[0]->no() == "M1");
+    assert(dizin[1]->ad() == "Ayse Yilmaz" && dizin[1]->no() == "M4");
+    assert(dizin[2]->ad() == "Mehmet Kaya");
+    assert(dizin[3]->ad() == "Zeynep Demir");
+}
+
+void testAlgoritmalarE5() {
+    using banka::Banka;
+    using banka::Para;
+
+    // Bos ve tek elemanli kap sinir durumlari
+    const std::vector<int> bos;
+    assert(banka::filtrele(bos, [](int x) { return x > 0; }).empty());
+    assert(banka::topla(bos, 0) == 0);
+    std::vector<int> bosSirala;
+    banka::sirala(bosSirala);
+    assert(bosSirala.empty());
+
+    std::vector<int> tek{42};
+    banka::sirala(tek);
+    assert((tek == std::vector<int>{42}));
+
+    // filtrele, topla, sirala
+    const std::vector<int> sayilar{5, -2, 9, 0, -7, 3};
+    assert((banka::filtrele(sayilar, [](int x) { return x < 0; }) == std::vector<int>{-2, -7}));
+    assert(banka::topla(sayilar, 0) == 8);
+
+    std::vector<int> sirali = sayilar;
+    banka::sirala(sirali);
+    assert((sirali == std::vector<int>{-7, -2, 0, 3, 5, 9}));
+
+    // Banka raporlari
+    Banka b;
+    assert(b.ornekVeriEkle());
+
+    const auto eksiler = b.eksiBakiyeliHesaplar();
+    assert(eksiler.size() == 1 && eksiler[0]->no() == "TR0003");
+    assert(b.toplamMevduat() == Para(1125000)); // 1250 + 10000 TL
+
+    const auto azalan = b.bakiyeyeGoreSiraliHesaplar(true);
+    assert(azalan.size() == 3);
+    assert(azalan[0]->no() == "TR0002");
+    assert(azalan[1]->no() == "TR0001");
+    assert(azalan[2]->no() == "TR0003");
+
+    const auto artan = b.bakiyeyeGoreSiraliHesaplar(false);
+    assert(artan[0]->no() == "TR0003");
+    assert(artan[2]->no() == "TR0002");
+}
+
 } // namespace
 
 int main() {
@@ -659,6 +745,8 @@ int main() {
     testHashTablosuE1();
     testIstisnalarVeGucluGarantiE2();
     testObekE3();
+    testIkiliAramaAgaciE4();
+    testAlgoritmalarE5();
     std::cout << "Tum testler gecti.\n";
     return 0;
 }

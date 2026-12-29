@@ -70,8 +70,8 @@ kumbarabank/
 - [x] **E1 (+3)** `[hash tablosu]` Kendi `HashTablosu<K, V>` şablonu ile hesap numarasına göre O(1) erişim
 - [x] **E2 (+4)** `[istisnalar]` `BankaHatasi` tabanından `YetersizBakiye`, `HesapBulunamadi`, `VadeDolmadi` ile güçlü garanti
 - [x] **E3 (+3)** `[öbek]` Kendi `Obek<T>` şablonu ile tüm hesaplardaki en büyük 10 işlem
-- [ ] **E4 (+2)** `[ikili arama ağacı]` Kendi `IkiliAramaAgaci<T>` şablonu ile ada göre alfabetik müşteri dizini
-- [ ] **E5 (+3)** `[generic algoritmalar]` Kendi `filtrele`, `topla`, `sirala` şablonları ile raporlar
+- [x] **E4 (+2)** `[ikili arama ağacı]` Kendi `IkiliAramaAgaci<T>` şablonu ile ada göre alfabetik müşteri dizini
+- [x] **E5 (+3)** `[generic algoritmalar]` Kendi `filtrele`, `topla`, `sirala` şablonları ile raporlar
 - [ ] **E6 (+3)** `[dosya akışları]` Tür etiketiyle kaydetme/yükleme; ortak hesabın tek kez yazılıp yüklemede hesap numarasıyla `std::shared_ptr` olarak bağlanması
 
 ## Ekip Üyeleri

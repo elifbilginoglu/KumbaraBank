@@ -1,5 +1,7 @@
 #include "Banka.hpp"
+#include "Algoritmalar.hpp"
 #include "BankaHatalari.hpp"
+#include "IkiliAramaAgaci.hpp"
 #include "KrediKartiHesabi.hpp"
 #include "Obek.hpp"
 #include "VadeliHesap.hpp"
@@ -221,6 +223,47 @@ std::vector<Banka::IslemRaporu> Banka::enBuyukIslemler(std::size_t adet) const {
         obek.cikar();
     }
     return sonuc;
+}
+
+std::vector<const Musteri*> Banka::alfabetikMusteriDizini() const {
+    auto karsilastir = [](const Musteri* sol, const Musteri* sag) {
+        if (sol->ad() != sag->ad()) {
+            return sol->ad() < sag->ad();
+        }
+        return sol->no() < sag->no();
+    };
+
+    IkiliAramaAgaci<const Musteri*, decltype(karsilastir)> agac(karsilastir);
+    for (const auto& m : musteriler_) {
+        agac.ekle(&m);
+    }
+    return agac.icSiraListe();
+}
+
+std::vector<std::shared_ptr<Hesap>> Banka::eksiBakiyeliHesaplar() const {
+    return filtrele(hesaplar_, [](const std::shared_ptr<Hesap>& h) {
+        return h->bakiye() < Para(0);
+    });
+}
+
+Para Banka::toplamMevduat() const {
+    return topla(hesaplar_, Para(0), [](const std::shared_ptr<Hesap>& h) {
+        return h->bakiye() > Para(0) ? h->bakiye() : Para(0);
+    });
+}
+
+std::vector<std::shared_ptr<Hesap>> Banka::bakiyeyeGoreSiraliHesaplar(bool azalan) const {
+    std::vector<std::shared_ptr<Hesap>> kopya = hesaplar_;
+    if (azalan) {
+        sirala(kopya, [](const std::shared_ptr<Hesap>& sol, const std::shared_ptr<Hesap>& sag) {
+            return sol->bakiye() > sag->bakiye();
+        });
+    } else {
+        sirala(kopya, [](const std::shared_ptr<Hesap>& sol, const std::shared_ptr<Hesap>& sag) {
+            return sol->bakiye() < sag->bakiye();
+        });
+    }
+    return kopya;
 }
 
 const std::vector<std::shared_ptr<Hesap>>& Banka::hesaplar() const noexcept {
