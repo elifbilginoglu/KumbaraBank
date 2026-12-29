@@ -48,6 +48,9 @@ public:
 
     std::vector<IslemRaporu> enBuyukIslemler(std::size_t adet = 10) const;
     std::vector<const Musteri*> alfabetikMusteriDizini() const;
+    std::vector<std::shared_ptr<Hesap>> eksiBakiyeliHesaplar() const;
+    Para toplamMevduat() const;
+    std::vector<std::shared_ptr<Hesap>> bakiyeyeGoreSiraliHesaplar(bool azalan = true) const;
 
     const std::vector<std::shared_ptr<Hesap>>& hesaplar() const noexcept;
     const std::vector<Musteri>& musteriler() const noexcept;

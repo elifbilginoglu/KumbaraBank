@@ -177,6 +177,9 @@ void raporlariGoster(const banka::Banka& banka) {
     std::cout << "\n--- Raporlar ---\n"
               << "1) En buyuk 10 islem\n"
               << "2) Alfabetik musteri dizini\n"
+              << "3) Eksi bakiyeli hesaplar\n"
+              << "4) Toplam mevduat\n"
+              << "5) Bakiyeye gore sirali hesaplar\n"
               << "Seciminiz: ";
     int alt = 0;
     if (!menuSecimiOku(alt)) {
@@ -202,6 +205,28 @@ void raporlariGoster(const banka::Banka& banka) {
         std::cout << "Alfabetik musteri dizini:\n";
         for (const auto* m : dizin) {
             std::cout << "  " << m->ad() << " (" << m->no() << ")\n";
+        }
+    } else if (alt == 3) {
+        const auto eksi = banka.eksiBakiyeliHesaplar();
+        if (eksi.empty()) {
+            std::cout << "  (eksi bakiyeli hesap yok)\n";
+            return;
+        }
+        std::cout << "Eksi bakiyeli hesaplar:\n";
+        for (const auto& h : eksi) {
+            std::cout << "  " << *h << '\n';
+        }
+    } else if (alt == 4) {
+        std::cout << "Toplam mevduat: " << banka.toplamMevduat() << '\n';
+    } else if (alt == 5) {
+        const auto sirali = banka.bakiyeyeGoreSiraliHesaplar(true);
+        if (sirali.empty()) {
+            std::cout << "  (hesap yok)\n";
+            return;
+        }
+        std::cout << "Bakiyeye gore sirali hesaplar (azalan):\n";
+        for (const auto& h : sirali) {
+            std::cout << "  " << *h << '\n';
         }
     } else {
         std::cout << "Gecersiz rapor secimi.\n";

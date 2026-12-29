@@ -1,4 +1,5 @@
 #include "Banka.hpp"
+#include "Algoritmalar.hpp"
 #include "BankaHatalari.hpp"
 #include "IkiliAramaAgaci.hpp"
 #include "KrediKartiHesabi.hpp"
@@ -237,6 +238,32 @@ std::vector<const Musteri*> Banka::alfabetikMusteriDizini() const {
         agac.ekle(&m);
     }
     return agac.icSiraListe();
+}
+
+std::vector<std::shared_ptr<Hesap>> Banka::eksiBakiyeliHesaplar() const {
+    return filtrele(hesaplar_, [](const std::shared_ptr<Hesap>& h) {
+        return h->bakiye() < Para(0);
+    });
+}
+
+Para Banka::toplamMevduat() const {
+    return topla(hesaplar_, Para(0), [](const std::shared_ptr<Hesap>& h) {
+        return h->bakiye() > Para(0) ? h->bakiye() : Para(0);
+    });
+}
+
+std::vector<std::shared_ptr<Hesap>> Banka::bakiyeyeGoreSiraliHesaplar(bool azalan) const {
+    std::vector<std::shared_ptr<Hesap>> kopya = hesaplar_;
+    if (azalan) {
+        sirala(kopya, [](const std::shared_ptr<Hesap>& sol, const std::shared_ptr<Hesap>& sag) {
+            return sol->bakiye() > sag->bakiye();
+        });
+    } else {
+        sirala(kopya, [](const std::shared_ptr<Hesap>& sol, const std::shared_ptr<Hesap>& sag) {
+            return sol->bakiye() < sag->bakiye();
+        });
+    }
+    return kopya;
 }
 
 const std::vector<std::shared_ptr<Hesap>>& Banka::hesaplar() const noexcept {

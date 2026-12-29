@@ -1,4 +1,5 @@
 #include "kumbarabank.hpp"
+#include "Algoritmalar.hpp"
 #include "Banka.hpp"
 #include "BankaHatalari.hpp"
 #include "HashTablosu.hpp"
@@ -685,6 +686,50 @@ void testIkiliAramaAgaciE4() {
     assert(dizin[3]->ad() == "Zeynep Demir");
 }
 
+void testAlgoritmalarE5() {
+    using banka::Banka;
+    using banka::Para;
+
+    // Bos ve tek elemanli kap sinir durumlari
+    const std::vector<int> bos;
+    assert(banka::filtrele(bos, [](int x) { return x > 0; }).empty());
+    assert(banka::topla(bos, 0) == 0);
+    std::vector<int> bosSirala;
+    banka::sirala(bosSirala);
+    assert(bosSirala.empty());
+
+    std::vector<int> tek{42};
+    banka::sirala(tek);
+    assert((tek == std::vector<int>{42}));
+
+    // filtrele, topla, sirala
+    const std::vector<int> sayilar{5, -2, 9, 0, -7, 3};
+    assert((banka::filtrele(sayilar, [](int x) { return x < 0; }) == std::vector<int>{-2, -7}));
+    assert(banka::topla(sayilar, 0) == 8);
+
+    std::vector<int> sirali = sayilar;
+    banka::sirala(sirali);
+    assert((sirali == std::vector<int>{-7, -2, 0, 3, 5, 9}));
+
+    // Banka raporlari
+    Banka b;
+    assert(b.ornekVeriEkle());
+
+    const auto eksiler = b.eksiBakiyeliHesaplar();
+    assert(eksiler.size() == 1 && eksiler[0]->no() == "TR0003");
+    assert(b.toplamMevduat() == Para(1125000)); // 1250 + 10000 TL
+
+    const auto azalan = b.bakiyeyeGoreSiraliHesaplar(true);
+    assert(azalan.size() == 3);
+    assert(azalan[0]->no() == "TR0002");
+    assert(azalan[1]->no() == "TR0001");
+    assert(azalan[2]->no() == "TR0003");
+
+    const auto artan = b.bakiyeyeGoreSiraliHesaplar(false);
+    assert(artan[0]->no() == "TR0003");
+    assert(artan[2]->no() == "TR0002");
+}
+
 } // namespace
 
 int main() {
@@ -701,6 +746,7 @@ int main() {
     testIstisnalarVeGucluGarantiE2();
     testObekE3();
     testIkiliAramaAgaciE4();
+    testAlgoritmalarE5();
     std::cout << "Tum testler gecti.\n";
     return 0;
 }
